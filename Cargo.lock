@@ -1504,6 +1504,7 @@ dependencies = [
  "draftcraft-render",
  "draftcraft-ribbon",
  "draftcraft-serenity-gui",
+ "serde_json",
 ]
 
 [[package]]
