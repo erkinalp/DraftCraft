@@ -9,6 +9,8 @@
 //! somewhere else (that bug was in the CadCraft port twice).
 
 use draftcraft_ribbon::{APP_MENU, Btn, Col, Icon, RibbonPanel, RibbonTab, TABS};
+#[cfg(feature = "solids")]
+use draftcraft_ribbon::SOLID_TABS;
 
 use crate::Theme;
 
@@ -113,6 +115,22 @@ impl Default for Metrics {
             panel_title: 18,
         }
     }
+}
+
+/// Every tab the window shows, in order: the 2D tabs, then the tabs only the 3D Modeling workspace adds (by name, so a
+/// tab the two workspaces share is not shown twice).
+pub fn tabs() -> &'static [&'static RibbonTab] {
+    static ALL: std::sync::OnceLock<Vec<&'static RibbonTab>> = std::sync::OnceLock::new();
+    ALL.get_or_init(|| {
+        let mut v: Vec<&'static RibbonTab> = TABS.iter().collect();
+        #[cfg(feature = "solids")]
+        for tab in SOLID_TABS {
+            if !v.iter().any(|t| t.name.eq_ignore_ascii_case(tab.name)) {
+                v.push(tab);
+            }
+        }
+        v
+    })
 }
 
 /// The bands of the window, top to bottom, plus every clickable rectangle.
@@ -237,11 +255,11 @@ pub fn layout(width: i64, height: i64, tab: usize, menu_open: bool, dock: Option
     }
 
     // the tabs
-    let mut tabs = Vec::new();
+    let mut tab_rects = Vec::new();
     let mut tx = m.pad;
-    for (i, t) in TABS.iter().enumerate() {
+    for (i, t) in tabs().iter().enumerate() {
         let w = (crate::text::width(t.name, 12.0, false).ceil() as i64 + 22).max(46);
-        tabs.push((t.name, (tx, tab_row.1, w, m.tabs)));
+        tab_rects.push((t.name, (tx, tab_row.1, w, m.tabs)));
         tx += w;
         let _ = i;
     }
@@ -249,7 +267,7 @@ pub fn layout(width: i64, height: i64, tab: usize, menu_open: bool, dock: Option
     // the panels of the active tab
     let mut tools = Vec::new();
     let mut panels = Vec::new();
-    if let Some(t) = TABS.get(tab) {
+    if let Some(t) = tabs().get(tab) {
         let mut px = 0;
         for panel in t.panels {
             let pw = panel_width(panel, m);
@@ -340,7 +358,7 @@ pub fn layout(width: i64, height: i64, tab: usize, menu_open: bool, dock: Option
         status,
         app_menu,
         qat,
-        tabs,
+        tabs: tab_rects,
         tools,
         toggles,
         panels,
@@ -564,7 +582,7 @@ impl Chrome {
         }
 
         // the panels of the active tab
-        if let Some(tab) = TABS.get(self.tab) {
+        if let Some(tab) = tabs().get(self.tab) {
             for (title, (px, _, pw, _)) in layout.panels.iter().copied() {
                 // separator between panels
                 if px > 0 {
@@ -825,7 +843,7 @@ fn draw_small(frame: &mut crate::Frame<'_>, r: Rect, btn: &Btn, t: Theme, label:
 /// The icon a command's button shows, for a test (and for the status strip's hints): the first ribbon button that
 /// starts the command.
 pub fn icon_for(cmd: &str) -> Option<Icon> {
-    for tab in TABS {
+    for tab in tabs() {
         for panel in tab.panels {
             for col in panel.cols {
                 let found = match col {
@@ -850,13 +868,13 @@ pub fn icon_for(cmd: &str) -> Option<Icon> {
 
 /// A ribbon tab by name, for tests and `--tab`.
 pub fn tab_index(name: &str) -> Option<usize> {
-    TABS.iter().position(|t| t.name.eq_ignore_ascii_case(name))
+    tabs().iter().position(|t| t.name.eq_ignore_ascii_case(name))
 }
 
 /// Every command the ribbon can start, in tab/panel order (tests use it to check the ribbon against the engine).
 pub fn all_commands() -> Vec<&'static str> {
     let mut v = Vec::new();
-    for tab in TABS {
+    for tab in tabs() {
         for panel in tab.panels {
             for col in panel.cols {
                 match col {
@@ -876,5 +894,5 @@ pub fn all_commands() -> Vec<&'static str> {
 
 /// The `RibbonTab` shown at `tab` (tests read the panel titles).
 pub fn tab(tab: usize) -> Option<&'static RibbonTab> {
-    TABS.get(tab)
+    tabs().get(tab).copied()
 }
