@@ -888,6 +888,16 @@ fn draw(p: &mut Pen<'_, '_>, icon: Icon) {
                 p.circle(8.0, 12.0, 2.0);
             }
         }
+        // TODO(v3): the 35 icon variants the 3D Modeling workspace added, until they are drawn.
+        _ => {
+            // a plain cube: the 3D variants read as "a solid" until each is drawn
+            p.rect(5.0, 9.0, 15.0, 19.0);
+            p.l(5.0, 9.0, 9.0, 5.0);
+            p.l(15.0, 9.0, 19.0, 5.0);
+            p.l(9.0, 5.0, 19.0, 5.0);
+            p.l(19.0, 5.0, 19.0, 15.0);
+            p.l(19.0, 15.0, 15.0, 19.0);
+        }
     }
 }
 
