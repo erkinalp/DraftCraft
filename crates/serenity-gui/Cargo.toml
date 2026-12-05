@@ -13,6 +13,10 @@ unsafe_code = "allow"
 # `target_os = "serenity"` is not a value rustc knows on a host build; without this every gate warns.
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("serenity"))'] }
 
+[features]
+# The 3D Modeling workspace's tabs (SOLID_TABS) in the ribbon.
+solids = ["draftcraft-ribbon/solids"]
+
 [dependencies]
 draftcraft-ribbon = { workspace = true }
 

@@ -17,6 +17,12 @@ workspace = true
 name = "draftcraft-serenity"
 path = "src/main.rs"
 
+[features]
+# 3D solids (the engine's `solids`) and the ribbon tabs that drive them. Opt-in: the engine's solid
+# kernel does not compile on every toolchain (this port's machine has hit rustc ICEs building it).
+default = []
+solids = ["draftcraft-engine/solids", "draftcraft-serenity-gui/solids"]
+
 [dependencies]
 draftcraft-serenity-gui = { workspace = true }
 draftcraft-ribbon = { workspace = true }

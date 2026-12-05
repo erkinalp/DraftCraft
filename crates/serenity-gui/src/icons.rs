@@ -888,15 +888,188 @@ fn draw(p: &mut Pen<'_, '_>, icon: Icon) {
                 p.circle(8.0, 12.0, 2.0);
             }
         }
-        // TODO(v3): the 35 icon variants the 3D Modeling workspace added, until they are drawn.
-        _ => {
-            // a plain cube: the 3D variants read as "a solid" until each is drawn
-            p.rect(5.0, 9.0, 15.0, 19.0);
-            p.l(5.0, 9.0, 9.0, 5.0);
-            p.l(15.0, 9.0, 19.0, 5.0);
-            p.l(9.0, 5.0, 19.0, 5.0);
-            p.l(19.0, 5.0, 19.0, 15.0);
-            p.l(19.0, 15.0, 15.0, 19.0);
+        // ---------- 3D modeling (v3.0.0) ----------
+        Box3d => {
+            p.rect(4.0, 6.0, 12.0, 14.0);
+            p.l(4.0, 6.0, 7.0, 3.0);
+            p.l(12.0, 6.0, 15.0, 3.0);
+            p.l(7.0, 3.0, 15.0, 3.0);
+            p.l(15.0, 3.0, 15.0, 11.0);
+            p.l(15.0, 11.0, 12.0, 14.0);
+        }
+        Wedge => {
+            p.poly(&[(3.0, 14.0), (13.0, 14.0), (13.0, 5.0), (3.0, 14.0)]);
+            p.l(13.0, 14.0, 16.0, 11.0);
+            p.l(13.0, 5.0, 16.0, 2.0);
+            p.l(16.0, 11.0, 16.0, 2.0);
+            p.l(3.0, 14.0, 6.0, 11.0);
+        }
+        Cylinder => {
+            p.ellipse(8.0, 4.0, 5.0, 1.8);
+            p.ellipse(8.0, 12.0, 5.0, 1.8);
+            p.l(3.0, 4.0, 3.0, 12.0);
+            p.l(13.0, 4.0, 13.0, 12.0);
+        }
+        Cone => {
+            p.poly(&[(4.0, 13.0), (8.0, 3.0), (12.0, 13.0)]);
+            p.ellipse(8.0, 13.0, 4.0, 1.5);
+        }
+        Sphere => {
+            p.circle(8.0, 8.0, 5.5);
+            p.ellipse(8.0, 8.0, 5.5, 2.0);
+        }
+        Torus => {
+            p.ellipse(8.0, 8.0, 6.0, 3.5);
+            p.ellipse(8.0, 8.0, 2.5, 1.5);
+        }
+        Extrude => {
+            p.rect(4.0, 10.0, 10.0, 14.0);
+            p.l(7.0, 9.0, 7.0, 3.0);
+            p.arrow(7.0, 3.0, 0.0, -1.0);
+        }
+        Revolve => {
+            p.rect(3.0, 6.0, 6.0, 12.0);
+            p.l(14.0, 2.0, 14.0, 14.0);
+            p.arc(14.0, 8.0, 5.0, 210.0, 330.0);
+            p.arrow(9.2, 10.5, -1.0, 0.4);
+        }
+        Sweep => {
+            p.rect(3.0, 3.0, 7.0, 7.0);
+            p.arc(9.0, 12.0, 6.0, 180.0, 270.0);
+            p.arrow(9.0, 6.0, 1.0, -0.2);
+        }
+        Loft => {
+            p.rect(3.0, 3.0, 8.0, 6.0);
+            p.rect(5.0, 10.0, 13.0, 14.0);
+            p.l(3.0, 3.0, 5.0, 10.0);
+            p.l(8.0, 3.0, 13.0, 10.0);
+        }
+        PressPull => {
+            p.rect(4.0, 7.0, 12.0, 13.0);
+            p.l(8.0, 10.0, 8.0, 3.0);
+            p.arrow(8.0, 3.0, 0.0, -1.0);
+            p.rect(4.0, 7.0, 12.0, 13.0);
+        }
+        Osnap3d => {
+            p.dot(8.0, 8.0);
+            p.rect(5.0, 5.0, 11.0, 11.0);
+            p.l(5.0, 11.0, 11.0, 5.0);
+        }
+        Nc1Plate => {
+            p.rect(3.0, 4.0, 13.0, 12.0);
+            p.dot(6.0, 8.0);
+            p.dot(10.0, 8.0);
+            p.dot(8.0, 8.0);
+        }
+        Union => {
+            p.circle(6.0, 8.0, 3.8);
+            p.circle(10.0, 8.0, 3.8);
+        }
+        Subtract => {
+            p.rect(3.0, 5.0, 10.0, 12.0);
+            p.la(10.0, 13.0, 14.0, 13.0);
+            p.la(12.0, 11.0, 12.0, 15.0);
+        }
+        Intersect => {
+            p.circle(6.0, 8.0, 3.8);
+            p.circle(10.0, 8.0, 3.8);
+            p.la(8.0, 5.0, 8.0, 11.0);
+        }
+        Interfere => {
+            p.rect(3.0, 5.0, 10.0, 12.0);
+            p.rect(7.0, 3.0, 14.0, 10.0);
+        }
+        Slice => {
+            p.rect(3.0, 5.0, 12.0, 12.0);
+            p.la(2.0, 13.0, 14.0, 4.0);
+            p.l(5.0, 9.0, 8.0, 11.0);
+        }
+        Shell => {
+            p.rect(3.0, 4.0, 13.0, 13.0);
+            p.rect(5.0, 6.0, 11.0, 11.0);
+        }
+        FilletEdge => {
+            p.rect(3.0, 5.0, 10.0, 13.0);
+            p.arc(10.0, 13.0, 3.0, 270.0, 360.0);
+            p.l(13.0, 5.0, 13.0, 10.0);
+        }
+        ChamferEdge => {
+            p.rect(3.0, 5.0, 10.0, 13.0);
+            p.l(10.0, 5.0, 13.0, 8.0);
+            p.l(13.0, 8.0, 13.0, 13.0);
+        }
+        Move3d => {
+            p.rect(3.0, 6.0, 9.0, 12.0);
+            p.l(10.0, 9.0, 14.0, 9.0);
+            p.arrow(14.0, 9.0, 1.0, 0.0);
+        }
+        Rotate3d => {
+            p.rect(3.0, 5.0, 8.0, 10.0);
+            p.arc(10.0, 11.0, 4.5, 200.0, 340.0);
+            p.arrow(14.0, 8.6, 1.0, -0.3);
+        }
+        Scale3d => {
+            p.rect(3.0, 9.0, 7.0, 13.0);
+            p.rect(9.0, 3.0, 15.0, 9.0);
+        }
+        Mirror3d => {
+            p.rect(3.0, 5.0, 7.0, 9.0);
+            p.rect(10.0, 5.0, 14.0, 9.0);
+            p.la(8.5, 2.0, 8.5, 14.0);
+        }
+        Align3d => {
+            p.rect(3.0, 6.0, 8.0, 11.0);
+            p.dot(13.0, 8.0);
+            p.l(9.0, 8.0, 13.0, 8.0);
+        }
+        Array3d => {
+            p.rect(2.5, 3.0, 6.5, 7.0);
+            p.rect(9.5, 3.0, 13.5, 7.0);
+            p.rect(2.5, 9.5, 6.5, 13.5);
+        }
+        SectionCut => {
+            p.rect(3.0, 4.0, 12.0, 12.0);
+            p.la(3.0, 12.0, 12.0, 4.0);
+            p.l(5.0, 9.0, 7.0, 10.5);
+        }
+        Flatshot => {
+            p.rect(3.0, 3.0, 10.0, 9.0);
+            p.l(3.0, 9.0, 5.0, 12.0);
+            p.l(10.0, 9.0, 12.0, 12.0);
+            p.l(5.0, 12.0, 12.0, 12.0);
+        }
+        ViewIso => {
+            p.rect(4.0, 6.0, 11.0, 12.0);
+            p.l(4.0, 6.0, 7.0, 3.0);
+            p.l(7.0, 3.0, 14.0, 3.0);
+            p.l(14.0, 3.0, 14.0, 9.0);
+            p.l(14.0, 9.0, 11.0, 12.0);
+        }
+        ViewTop => {
+            p.rect(3.0, 3.0, 13.0, 13.0);
+            p.l(6.0, 6.0, 10.0, 6.0);
+            p.l(6.0, 10.0, 10.0, 10.0);
+            p.l(8.0, 6.0, 8.0, 10.0);
+        }
+        ViewFront => {
+            p.rect(3.0, 4.0, 12.0, 12.0);
+            p.la(3.0, 12.0, 12.0, 12.0);
+            p.arrow(7.5, 12.5, 0.0, 1.0);
+        }
+        ViewRight => {
+            p.rect(4.0, 4.0, 12.0, 12.0);
+            p.la(12.0, 4.0, 12.0, 12.0);
+            p.arrow(12.5, 8.0, 1.0, 0.0);
+        }
+        VisualStyle => {
+            p.circle(8.0, 8.0, 5.5);
+            p.arc(8.0, 8.0, 5.5, 0.0, 180.0);
+            p.la(3.0, 9.5, 13.0, 9.5);
+        }
+        PlanView => {
+            p.rect(3.0, 4.0, 12.0, 11.0);
+            p.l(7.5, 11.0, 7.5, 14.0);
+            p.arrow(7.5, 14.0, 0.0, 1.0);
         }
     }
 }
@@ -927,6 +1100,42 @@ mod tests {
         v.extend(QAT.iter().map(|(icon, _, _)| *icon));
         v.extend(APP_MENU.iter().map(|(icon, _, _)| *icon));
         v
+    }
+
+    /// Every icon one tab's buttons name.
+    fn icons_of(tab: &draftcraft_ribbon::RibbonTab) -> Vec<Icon> {
+        let mut v = Vec::new();
+        for panel in tab.panels {
+            for col in panel.cols {
+                match col {
+                    Col::Large(b) => v.push(b.icon),
+                    Col::Small(rows) | Col::Icons(rows) => v.extend(rows.iter().map(|b| b.icon)),
+                    Col::Layers(rows, own) => {
+                        v.extend(rows.iter().flat_map(|r| r.iter()).map(|b| b.icon));
+                        v.extend(own.iter().map(|b| b.icon));
+                    }
+                    Col::Props => {}
+                }
+            }
+        }
+        v
+    }
+
+    #[cfg(feature = "solids")]
+    #[test]
+    fn every_3d_tab_icon_paints_something() {
+        let mut pixels = vec![0u32; 16 * 16];
+        let mut count = 0;
+        for tab in draftcraft_ribbon::SOLID_TABS {
+            for icon in icons_of(tab) {
+                count += 1;
+                let mut frame = Frame::new(&mut pixels, 16, 16);
+                paint(&mut frame, 0.0, 0.0, 16.0, icon, 0xFFE8E8E8, 0xFF4EA1FF);
+                assert!(pixels.iter().any(|p| *p != 0), "{}: {icon:?} painted nothing", tab.name);
+                pixels.fill(0);
+            }
+        }
+        assert!(count > 20, "the 3D tabs name {count} icons");
     }
 
     #[test]
