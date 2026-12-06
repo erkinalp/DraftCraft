@@ -8,9 +8,9 @@
 //! [`Layout::hit`] read those rectangles. A test that recomputed the arithmetic would pass while the drawn button sat
 //! somewhere else (that bug was in the CadCraft port twice).
 
-use draftcraft_ribbon::{APP_MENU, Btn, Col, Icon, RibbonPanel, RibbonTab, TABS};
 #[cfg(feature = "solids")]
 use draftcraft_ribbon::SOLID_TABS;
+use draftcraft_ribbon::{APP_MENU, Btn, Col, Icon, RibbonPanel, RibbonTab, TABS};
 
 use crate::Theme;
 

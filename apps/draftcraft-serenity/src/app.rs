@@ -266,33 +266,94 @@ impl App {
     }
 
     /// The drawing inside the canvas band: display list -> CPU raster -> frame.
+    /// The current space as a 3D wireframe: every object's edges (from `render::wire3d`), projected onto the view
+    /// plane of the session's 3D view. Faces are not filled yet, and blocks are drawn flat (their own edges).
+    fn list_3d(
+        &self,
+        doc: &draftcraft_doc::Drawing,
+        space: &draftcraft_doc::Space,
+        v: &draftcraft_engine::view3d::View3d,
+    ) -> draftcraft_render::DisplayList {
+        use draftcraft_render::{DPrim, Kind};
+        let mut list = draftcraft_render::DisplayList::default();
+        let Some(store) = doc.space(space) else {
+            return list;
+        };
+        for e in store.iter() {
+            let Some(wire) = draftcraft_render::wire3d::wire(e) else {
+                continue;
+            };
+            for line in wire.lines {
+                if line.len() < 2 {
+                    continue;
+                }
+                let start = list.verts.len() as u32;
+                for p in line {
+                    let (q, _depth) = v.to_plane(p);
+                    if !q.is_finite() {
+                        continue;
+                    }
+                    list.bounds.add(q);
+                    list.verts.push(q);
+                }
+                let len = list.verts.len() as u32 - start;
+                if len < 2 {
+                    continue;
+                }
+                list.prims.push(DPrim {
+                    handle: e.handle,
+                    color: Rgb(220, 220, 220),
+                    aci7: true,
+                    lw: 0.0,
+                    transparency: 0,
+                    kind: Kind::Polyline,
+                    start,
+                    len,
+                });
+            }
+        }
+        list
+    }
+
     fn paint_drawing(&mut self, frame: &mut Frame<'_>, layout: &Layout) {
         let (cx, cy, cw, ch) = layout.canvas;
         if cw <= 0 || ch <= 0 {
             return;
         }
         frame.set_clip(cx, cy, cw, ch);
-        let view = self.view();
         let (Ok(doc), space) = (self.session.doc(), self.session.layout_space()) else {
             frame.clear_clip();
             return;
         };
-        let scale = f64::from(ch as u32) / view.height.max(1e-9);
+        // A 3D view (the solids commands' VPOINT/3DORBIT/PLAN set one) draws the objects' edges projected onto the
+        // view plane; every other view is the plan, as before.
+        let view3d = self.session.view3d();
+        let (center, height) = match &view3d {
+            Some(v) => (v.center, v.height),
+            None => {
+                let view = self.view();
+                (view.center, view.height)
+            }
+        };
+        let scale = f64::from(ch as u32) / height.max(1e-9);
         let hw = f64::from(cw as u32) / 2.0 / scale.max(1e-12);
         let hh = f64::from(ch as u32) / 2.0 / scale.max(1e-12);
         let opts = Options {
-            view: Some(Bounds2::new(Vec2::new(view.center.x - hw, view.center.y - hh), Vec2::new(view.center.x + hw, view.center.y + hh))),
-            view_height: view.height,
+            view: Some(Bounds2::new(Vec2::new(center.x - hw, center.y - hh), Vec2::new(center.x + hw, center.y + hh))),
+            view_height: height,
             lineweights: true,
             ..Options::default()
         };
-        let list = build(doc, &space, &opts);
-        let rview = raster::View { center: view.center, scale, width: cw as u32, height: ch as u32 };
+        let list = match &view3d {
+            Some(v) => self.list_3d(doc, &space, v),
+            None => build(doc, &space, &opts),
+        };
+        let rview = raster::View { center, scale, width: cw as u32, height: ch as u32 };
         let ropts = raster::RasterOptions { background: Rgb(30, 30, 30), hairline: 1.0, px_per_mm: 0.0, antialias: true };
         let mut pixmap = raster::render(&list, &rview, &ropts);
         // The command's rubber band, over the drawing: `session.preview` answers the entities the cursor is dragging
         // (accent-coloured by the engine), and the raster draws them without refilling the background.
-        let preview = self.cursor.map(|cursor| self.session.preview(cursor)).filter(|v| !v.is_empty());
+        let preview = self.cursor.filter(|_| view3d.is_none()).map(|cursor| self.session.preview(cursor)).filter(|v| !v.is_empty());
         if let Some(preview) = preview
             && let Some(pm) = pixmap.take()
         {

@@ -253,3 +253,5 @@ without `--features solids` contain none of it.
 | cadmpeg (cadmpeg-asm, cadmpeg-core, cadmpeg-ir) | The cadmpeg contributors | [cadmpeg/cadmpeg 0.6.12](https://github.com/cadmpeg/cadmpeg) (crates.io `cadmpeg-asm` and `cadmpeg-core` `=0.6.12`) | Apache-2.0 | Crates.io dependency, used unmodified, to read ACIS data (AutoCAD's 3D solids); only `crates/solid` (draftcraft-solid) names it; its notice is in `NOTICE` |
 
 | `ports/serenity/os-solid.png` | Screenshot of the SerenityOS port: a BOX drawn in the guest, with the Solid and Visualize tabs in the ribbon | DraftCraft Engineering Ventures, MIT OR Apache-2.0 |
+
+| `ports/serenity/os-3d.png` | Screenshot of the SerenityOS port in a 3D view (VPOINT SWISO) with a BOX and the sample drawing | DraftCraft Engineering Ventures, MIT OR Apache-2.0 |
