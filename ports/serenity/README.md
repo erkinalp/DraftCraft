@@ -20,7 +20,7 @@ as a native application on [SerenityOS](https://serenityos.org), with one `LibGU
 | Drawing | the real renderer: display list from `draftcraft-render`, tiny-skia raster, dimensions, hatches, text, title block |
 | Commands | typed at the command line (`LINE`, `CIRCLE`, `ERASE`, …), plus every ribbon button |
 | Mouse | click places points / picks objects, drag pans, wheel zooms, `F` fits, `Tab` cycles the ribbon; the rubber band follows the cursor while a command runs |
-| 3D solids (opt-in) | `CARGO_ARGS="--features solids" ./build-gui.sh` turns on the engine's `solids`: the Solid and Visualize tabs appear and BOX/EXTRUDE/… work — a BOX drawn in the guest leaves 43/84 samples along its edges as ink. There is no 3D view/orbit yet: solids draw in plan. |
+| 3D solids (opt-in) | `CARGO_ARGS="--features solids" ./build-gui.sh` turns on the engine's `solids`: the Solid and Visualize tabs appear and BOX/EXTRUDE/… work. `VPOINT SWISO` (or 3DORBIT) switches to a 3D view, which the port draws as a wireframe: every object's edges from `render::wire3d`, projected onto the view plane (`View3d::to_plane`) and rasterised like any display list; `PLAN` returns to the plan. In the guest a BOX leaves 43/84 samples along its edges as ink, and the 3D view shows 1993 inked samples with 382 pixels changed from the plan. Faces are not filled and there is no drag-to-orbit gesture yet. |
 | Files | opens `.dxf`, `.dwg` and `.json`; Ctrl+S saves through `draftcraft-io` |
 
 Evidence, not description:
