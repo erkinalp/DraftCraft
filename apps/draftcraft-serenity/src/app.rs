@@ -268,6 +268,7 @@ impl App {
     /// The drawing inside the canvas band: display list -> CPU raster -> frame.
     /// The current space as a 3D wireframe: every object's edges (from `render::wire3d`), projected onto the view
     /// plane of the session's 3D view. Faces are not filled yet, and blocks are drawn flat (their own edges).
+    #[cfg(feature = "solids")]
     fn list_3d(
         &self,
         doc: &draftcraft_doc::Drawing,
@@ -326,14 +327,22 @@ impl App {
             return;
         };
         // A 3D view (the solids commands' VPOINT/3DORBIT/PLAN set one) draws the objects' edges projected onto the
-        // view plane; every other view is the plan, as before.
+        // view plane; every other view is the plan, as before. Both the view and the wire are behind the engine's
+        // `solids` feature, so builds without it are exactly the plan path.
+        #[cfg(feature = "solids")]
         let view3d = self.session.view3d();
+        #[cfg(feature = "solids")]
         let (center, height) = match &view3d {
             Some(v) => (v.center, v.height),
             None => {
                 let view = self.view();
                 (view.center, view.height)
             }
+        };
+        #[cfg(not(feature = "solids"))]
+        let (center, height) = {
+            let view = self.view();
+            (view.center, view.height)
         };
         let scale = f64::from(ch as u32) / height.max(1e-9);
         let hw = f64::from(cw as u32) / 2.0 / scale.max(1e-12);
@@ -344,16 +353,22 @@ impl App {
             lineweights: true,
             ..Options::default()
         };
+        #[cfg(feature = "solids")]
         let list = match &view3d {
             Some(v) => self.list_3d(doc, &space, v),
             None => build(doc, &space, &opts),
         };
+        #[cfg(not(feature = "solids"))]
+        let list = build(doc, &space, &opts);
         let rview = raster::View { center, scale, width: cw as u32, height: ch as u32 };
         let ropts = raster::RasterOptions { background: Rgb(30, 30, 30), hairline: 1.0, px_per_mm: 0.0, antialias: true };
         let mut pixmap = raster::render(&list, &rview, &ropts);
         // The command's rubber band, over the drawing: `session.preview` answers the entities the cursor is dragging
         // (accent-coloured by the engine), and the raster draws them without refilling the background.
+        #[cfg(feature = "solids")]
         let preview = self.cursor.filter(|_| view3d.is_none()).map(|cursor| self.session.preview(cursor)).filter(|v| !v.is_empty());
+        #[cfg(not(feature = "solids"))]
+        let preview = self.cursor.map(|cursor| self.session.preview(cursor)).filter(|v| !v.is_empty());
         if let Some(preview) = preview
             && let Some(pm) = pixmap.take()
         {
