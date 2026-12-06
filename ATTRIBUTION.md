@@ -246,3 +246,5 @@ without `--features solids` contain none of it.
 |---|---|---|---|---|
 | solidcore (solidcore, solidcore-ops, solidcore-record, solidcore-convert, solidcore-tess, solidcore-step) | The solidcore contributors; a Rust port of NVIDIA's SMLib and SM_API (USD BRep v1.0.1, Copyright (c) 2020-2026 NVIDIA CORPORATION & AFFILIATES) | [tangency-labs/solidcore ffcd96e](https://github.com/tangency-labs/solidcore/tree/ffcd96e252d7a3a52d5943d5f9a126aaab300e63) | Apache-2.0 | Git dependency, used unmodified; only `crates/solid` (draftcraft-solid) names it; its notice is reproduced in `NOTICE` |
 | cadmpeg (cadmpeg-asm, cadmpeg-core, cadmpeg-ir) | The cadmpeg contributors | [cadmpeg/cadmpeg 0.6.12](https://github.com/cadmpeg/cadmpeg) (crates.io `cadmpeg-asm` and `cadmpeg-core` `=0.6.12`) | Apache-2.0 | Crates.io dependency, used unmodified, to read ACIS data (AutoCAD's 3D solids); only `crates/solid` (draftcraft-solid) names it; its notice is in `NOTICE` |
+
+| `ports/serenity/os-solid.png` | Screenshot of the SerenityOS port: a BOX drawn in the guest, with the Solid and Visualize tabs in the ribbon | DraftCraft Engineering Ventures, MIT OR Apache-2.0 |
