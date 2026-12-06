@@ -162,6 +162,7 @@ def main():
     ap.add_argument("--keep", action="store_true", help="leave QEMU running for inspection")
     ap.add_argument("--boot-timeout", type=float, default=150.0)
     ap.add_argument("--settle", type=float, default=14.0, help="seconds for the window to paint")
+    ap.add_argument("--solids", action="store_true", help="the build has the engine's 3D solids: draw a BOX too")
     args = ap.parse_args()
 
     tmp = tempfile.mkdtemp(prefix="draftcraft-e2e-")
@@ -260,6 +261,41 @@ def main():
         time.sleep(0.5)
         key(f, "ret")
         time.sleep(2.0)
+
+        if args.solids:
+            # a 3D command from the solids feature: BOX asks two corners and a height; in plan it draws the box's
+            # edges, so the rectangle between the clicks must appear
+            print("e2e: drawing a 3D box")
+            key(f, "esc")
+            time.sleep(0.4)
+            type_text(f, "BOX")
+            time.sleep(0.5)
+            ax0, ay0 = 620, 260
+            ax1, ay1 = 860, 380
+            abs_click(f, ax0, ay0)
+            time.sleep(0.4)
+            abs_click(f, ax1, ay1)
+            time.sleep(0.4)
+            type_text(f, "150")
+            key(f, "ret")
+            time.sleep(2.0)
+            box = os.path.join(tmp, "box.ppm")
+            screenshot(f, box)
+            wb2, hb2, pxb2 = read_ppm(box)
+            hit = 0
+            for t in range(0, 21):
+                for (x, y) in (
+                    (int(ax0 + (ax1 - ax0) * t / 20), ay0),  # top edge
+                    (int(ax0 + (ax1 - ax0) * t / 20), ay1),  # bottom edge
+                    (ax0, int(ay0 + (ay1 - ay0) * t / 20)),  # left edge
+                    (ax1, int(ay0 + (ay1 - ay0) * t / 20)),  # right edge
+                ):
+                    if 0 <= x < wb2 and 0 <= y < hb2 and pixel(pxb2, wb2, x, y) != CANVAS:
+                        hit += 1
+            print(f"e2e: {hit}/84 samples along the box's edges are ink")
+            if hit < 30:
+                print("e2e: FAIL - BOX drew no rectangle", file=sys.stderr)
+                return 1
 
         screenshot(f, after)
         w2, h2, px2 = read_ppm(after)
