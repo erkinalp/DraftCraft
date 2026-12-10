@@ -313,12 +313,21 @@ pub const BOOLEAN_MORE: &[Tool] =
 
 /// A ribbon button; `more` makes it a split button whose arrow opens those alternatives.
 #[derive(Clone, Copy)]
-pub(crate) struct Btn {
+pub struct Btn {
     pub icon: Icon,
     pub cmd: &'static str,
     pub label: &'static str,
     pub more: &'static [Tool],
 }
+
+pub const fn b(icon: Icon, cmd: &'static str, label: &'static str) -> Btn {
+    Btn { icon, cmd, label, more: &[] }
+}
+
+pub const fn d(icon: Icon, cmd: &'static str, label: &'static str, more: &'static [Tool]) -> Btn {
+    Btn { icon, cmd, label, more }
+}
+
 
 pub const CIRCLE_MORE: &[Tool] = &[
     (Icon::Circle, "circle", "Center, Radius"),
@@ -334,7 +343,7 @@ pub const CIRCLE_MORE: &[Tool] = &[
 pub const COPYCLIP_MORE: &[Tool] = &[(Icon::Copy, "copyclip", "Copy Clip"), (Icon::Copy, "copybase", "Copy with Base Point")];
 
 /// One column of a ribbon panel.
-pub(crate) enum Col {
+pub enum Col {
     /// A large button: big icon over its label.
     Large(Btn),
     /// Up to three rows of small buttons with labels (the labels go when space is short).
@@ -1206,7 +1215,7 @@ pub const TEXT_MORE: &[Tool] = &[(Icon::MText, "mtext", "Multiline Text"), (Icon
 pub const TRIM_MORE: &[Tool] = &[(Icon::Trim, "trim", "Trim"), (Icon::Extend, "extend", "Extend")];
 
 /// A menu entry: icon, command id, label.
-pub(crate) type Tool = (Icon, &'static str, &'static str);
+pub type Tool = (Icon, &'static str, &'static str);
 
 #[cfg(feature = "solids")]
 pub const VIEW_MORE: &[Tool] = &[
@@ -1255,7 +1264,7 @@ pub fn all_tools(panel: &RibbonPanel) -> Vec<Tool> {
 
 /// Every command a panel reaches, for its collapsed button and its title menu.
 /// The icon the ribbon shows for `cmd`, if it has a button there.
-pub(crate) fn icon_for(cmd: &str) -> Option<Icon> {
+pub fn icon_for(cmd: &str) -> Option<Icon> {
     tabs().flat_map(|t| t.panels.iter()).flat_map(all_tools).find(|(_, c, _)| c.eq_ignore_ascii_case(cmd)).map(|(icon, _, _)| icon)
 }
 
@@ -1265,7 +1274,7 @@ pub fn slide_out(tab: &str, title: &str) -> &'static [Tool] {
 }
 
 /// The standard ribbon tabs' names (CUI shows or hides them).
-pub(crate) fn tab_names() -> Vec<&'static str> {
+pub fn tab_names() -> Vec<&'static str> {
     let mut names: Vec<&'static str> = Vec::new();
     for t in tabs() {
         if !names.contains(&t.name) {
@@ -1277,7 +1286,7 @@ pub(crate) fn tab_names() -> Vec<&'static str> {
 
 /// Every ribbon tab: those of the 2D Drafting workspace, then those only the 3D Modeling
 /// workspace shows (built with solids). Tools are looked up here.
-pub(crate) fn tabs() -> impl Iterator<Item = &'static RibbonTab> + Clone {
+pub fn tabs() -> impl Iterator<Item = &'static RibbonTab> + Clone {
     TABS.iter().chain(SOLID_TABS)
 }
 

@@ -1491,11 +1491,11 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-ribbon"
-version = "3.0.0"
+version = "3.1.1"
 
 [[package]]
 name = "draftcraft-serenity"
-version = "3.0.0"
+version = "3.1.1"
 dependencies = [
  "draftcraft-color",
  "draftcraft-doc",
@@ -1510,7 +1510,7 @@ dependencies = [
 
 [[package]]
 name = "draftcraft-serenity-gui"
-version = "3.0.0"
+version = "3.1.1"
 dependencies = [
  "draftcraft-ribbon",
 ]
