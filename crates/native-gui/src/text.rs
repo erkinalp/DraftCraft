@@ -123,12 +123,10 @@ thread_local! {
 pub fn width(text: &str, size: f64, bold: bool) -> f64 {
     // the OS face answers only once a GUI exists: headless (`--shot`) measures with the bitmap face, and asking the
     // font database before that aborts the process (measured in the CadCraft port, SER106/SER110)
-    #[cfg(target_os = "serenity")]
-    if crate::ffi::gui_ready() {
-        let w = crate::ffi::text_width(text, size, bold);
-        if w > 0.0 {
-            return w;
-        }
+    if let Some(w) = crate::hooks::measure(text, size, bold)
+        && w > 0.0
+    {
+        return w;
     }
     let _ = bold;
     crate::font::text_width(text, size)

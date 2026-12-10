@@ -1,4 +1,5 @@
-//! The C ABI to `ports/serenity/gui-shim/dcgui.cpp`.
+//! The LibGUI window behind DraftCraft's portable UI: the C ABI to `ports/serenity/gui-shim/dcgui.cpp`, the OS font
+//! metric, the file pickers and the event loop.
 //!
 //! The shim owns the LibGUI window and calls these function pointers; this module is the only `unsafe` in the crate
 //! and only exists for the target. The contract with the C++ side is in `ports/serenity/gui-shim/dcgui.h`, and the
@@ -13,7 +14,7 @@ use core::ffi::c_void;
 #[cfg(target_os = "serenity")]
 use std::ffi::CString;
 
-use crate::App;
+use draftcraft_native_gui::App;
 
 /// The context pointer the shim holds: a type-erased app. The callbacks below are monomorphic (an `extern "C" fn`
 /// cannot be generic), so the app lives behind one `Box<dyn App>` and every event goes through the vtable.
@@ -50,7 +51,7 @@ pub struct DcTextRun {
 #[cfg(target_os = "serenity")]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn dcgui_text_runs(out: *mut DcTextRun, cap: usize) -> usize {
-    crate::text::with_runs(|runs| {
+    draftcraft_native_gui::text::with_runs(|runs| {
         if !out.is_null() {
             for (i, run) in runs.iter().take(cap).enumerate() {
                 // SAFETY: the caller promised `cap` writable entries (see the header).
@@ -81,7 +82,7 @@ pub unsafe extern "C" fn dcgui_text_runs(out: *mut DcTextRun, cap: usize) -> usi
 #[cfg(target_os = "serenity")]
 #[unsafe(no_mangle)]
 pub extern "C" fn dcgui_text_runs_clear() {
-    let _ = crate::text::take();
+    let _ = draftcraft_native_gui::text::take();
 }
 
 /// Must match `struct DcGuiHost` in `dcgui.h`.
@@ -202,6 +203,19 @@ pub fn request_quit() {
 /// Open the window and run the event loop on this thread until it closes. `title` is UTF-8 (NUL bytes are replaced;
 /// the window title is not a place a NUL can be written anyway). Returns 0 on a clean exit.
 pub fn run_app<A: App + 'static>(app: A, title: &str, width: i32, height: i32) -> i32 {
+    // the OS font exists from here on: the portable layer measures with it when the window is up
+    draftcraft_native_gui::hooks::set(draftcraft_native_gui::hooks::Hooks {
+        open_file: Some(open_file_dialog),
+        save_file: Some(save_file_dialog),
+        measure: Some(|text, size, bold| {
+            if gui_ready() {
+                let w = text_width(text, size, bold);
+                (w > 0.0).then_some(w)
+            } else {
+                None
+            }
+        }),
+    });
     #[cfg(target_os = "serenity")]
     {
         let mut app = Erased { app: Box::new(app) };

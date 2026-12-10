@@ -1476,6 +1476,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "draftcraft-native-gui"
+version = "3.1.1"
+dependencies = [
+ "draftcraft-ribbon",
+]
+
+[[package]]
 name = "draftcraft-render"
 version = "3.1.1"
 dependencies = [
@@ -1502,17 +1509,18 @@ dependencies = [
  "draftcraft-engine",
  "draftcraft-geom",
  "draftcraft-io",
+ "draftcraft-native-gui",
  "draftcraft-render",
  "draftcraft-ribbon",
- "draftcraft-serenity-gui",
+ "draftcraft-serenity-surface",
  "serde_json",
 ]
 
 [[package]]
-name = "draftcraft-serenity-gui"
+name = "draftcraft-serenity-surface"
 version = "3.1.1"
 dependencies = [
- "draftcraft-ribbon",
+ "draftcraft-native-gui",
 ]
 
 [[package]]

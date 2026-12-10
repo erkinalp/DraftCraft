@@ -1,4 +1,4 @@
-//! DraftCraft on SerenityOS: the Rust half of the window.
+//! DraftCraft's portable native UI: the part every native platform reuses.
 //!
 //! The CadCraft port established the shape this crate follows (`~/cadcraft-port/cadcraft-rust/crates/serenity-gui`):
 //! SerenityOS has no X11/Wayland and no Vulkan, so the drawing is rasterised on the CPU into a `0xAARRGGBB`
@@ -11,7 +11,7 @@
 //! * [`chrome`] — the Windows-style top (application bar, ribbon tabs and panels) and the status strip, laid out
 //!   from `draftcraft-ribbon`'s data so this frontend and the egui one share one arrangement.
 //! * [`icons`] — the ribbon's icons, drawn in code on a 16×16 grid (no image files, as in the egui frontend).
-//! * [`ffi`] — the only `unsafe` in the crate: the C ABI to the shim.
+//! * [`hooks`] — the seam the windowing surface fills: the OS text metric, when there is a window.
 //!
 //! On any host other than SerenityOS everything here still compiles and runs; there is simply no window to open, and
 //! `--shot` writes the frame the window would have shown.
@@ -19,9 +19,9 @@
 #![deny(unsafe_code)]
 
 pub mod chrome;
-pub mod ffi;
 pub mod font;
 pub mod frame;
+pub mod hooks;
 pub mod icons;
 pub mod text;
 

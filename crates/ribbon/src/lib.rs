@@ -3,7 +3,7 @@
 //!
 //! Moved out of `crates/ui-egui/src/ribbon.rs` (SER-D1, the SerenityOS port) so a second frontend
 //! can show the same ribbon without depending on egui: the egui frontend re-exports these names
-//! and keeps the layout code, and `draftcraft-serenity-gui` reads the same `TABS`, `QAT` and
+//! and keeps the layout code, and `draftcraft-native-gui` reads the same `TABS`, `QAT` and
 //! `APP_MENU` tables. Nothing here knows how to draw; `Icon` names an icon, and each frontend has
 //! its own painter for it.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -328,7 +328,6 @@ pub const fn d(icon: Icon, cmd: &'static str, label: &'static str, more: &'stati
     Btn { icon, cmd, label, more }
 }
 
-
 pub const CIRCLE_MORE: &[Tool] = &[
     (Icon::Circle, "circle", "Center, Radius"),
     (Icon::Circle, "circle.cd", "Center, Diameter"),
@@ -370,9 +369,11 @@ pub const DIM_MORE: &[Tool] = &[
 pub const ELLIPSE_MORE: &[Tool] =
     &[(Icon::Ellipse, "ellipse", "Center"), (Icon::Ellipse, "ellipse.axis", "Axis, End"), (Icon::Ellipse, "ellipse.arc", "Elliptical Arc")];
 
-pub const FILLET_MORE: &[Tool] = &[(Icon::Fillet, "fillet", "Fillet"), (Icon::Chamfer, "chamfer", "Chamfer"), (Icon::Spline, "blend", "Blend Curves")];
+pub const FILLET_MORE: &[Tool] =
+    &[(Icon::Fillet, "fillet", "Fillet"), (Icon::Chamfer, "chamfer", "Chamfer"), (Icon::Spline, "blend", "Blend Curves")];
 
-pub const HATCH_MORE: &[Tool] = &[(Icon::Hatch, "hatch", "Hatch"), (Icon::Gradient, "gradient", "Gradient"), (Icon::Boundary, "boundary", "Boundary")];
+pub const HATCH_MORE: &[Tool] =
+    &[(Icon::Hatch, "hatch", "Hatch"), (Icon::Gradient, "gradient", "Gradient"), (Icon::Boundary, "boundary", "Boundary")];
 
 /// The Home tab's panels that the 3D Modeling workspace's Home tab shows too.
 pub const HOME_DRAW: RibbonPanel = RibbonPanel {
@@ -1289,7 +1290,6 @@ pub fn tab_names() -> Vec<&'static str> {
 pub fn tabs() -> impl Iterator<Item = &'static RibbonTab> + Clone {
     TABS.iter().chain(SOLID_TABS)
 }
-
 
 #[cfg(test)]
 mod tests {

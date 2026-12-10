@@ -21,10 +21,10 @@ path = "src/main.rs"
 # 3D solids (the engine's `solids`) and the ribbon tabs that drive them. Opt-in: the engine's solid
 # kernel does not compile on every toolchain (this port's machine has hit rustc ICEs building it).
 default = []
-solids = ["draftcraft-engine/solids", "draftcraft-serenity-gui/solids"]
+solids = ["draftcraft-engine/solids", "draftcraft-native-gui/solids"]
 
 [dependencies]
-draftcraft-serenity-gui = { workspace = true }
+draftcraft-native-gui = { workspace = true }
 draftcraft-ribbon = { workspace = true }
 draftcraft-render = { workspace = true }
 draftcraft-doc = { workspace = true }
@@ -33,3 +33,7 @@ draftcraft-io = { workspace = true }
 draftcraft-engine = { workspace = true }
 draftcraft-color = { workspace = true }
 serde_json = { workspace = true }
+
+[target.'cfg(target_os = "serenity")'.dependencies]
+# the LibGUI window: the shim, the C ABI and the OS font metric
+draftcraft-serenity-surface = { workspace = true }

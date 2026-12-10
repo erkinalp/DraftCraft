@@ -8,8 +8,8 @@
 use draftcraft_color::Rgb;
 use draftcraft_engine::{Input, Session, View, geom::Vec2, sample};
 use draftcraft_geom::Bounds2;
+use draftcraft_native_gui::{Action, App as WindowApp, Chrome, Dock, Frame, LayerRow, LayerZone, Layout, Metrics, PropertyRow, Theme, chrome};
 use draftcraft_render::{Options, build, build_entities, raster};
-use draftcraft_serenity_gui::{Action, App as WindowApp, Chrome, Dock, Frame, LayerRow, LayerZone, Layout, Metrics, PropertyRow, Theme, chrome, ffi};
 
 use std::path::Path;
 
@@ -176,7 +176,7 @@ impl App {
         if cmd == "ui.dialog.layers" || cmd == "ui.panel.properties" {
             let want = if cmd == "ui.dialog.layers" { Dock::Layers } else { Dock::Properties };
             self.chrome.dock = (self.chrome.dock != Some(want)).then_some(want);
-            ffi::invalidate();
+            crate::host::invalidate();
             return;
         }
         if let Err(e) = self.session.cmdline(cmd) {
@@ -198,7 +198,7 @@ impl App {
     fn after_change(&mut self) {
         self.chrome.prompt = self.session.prompt_text();
         self.chrome.dirty = true;
-        ffi::invalidate();
+        crate::host::invalidate();
     }
 
     /// Pan the view by a pixel delta.
@@ -232,7 +232,7 @@ impl App {
                 twist: view2.twist,
             });
         }
-        ffi::invalidate();
+        crate::host::invalidate();
     }
 
     /// Paint the whole window. Called by the shim on every paint.
@@ -443,7 +443,7 @@ impl WindowApp for App {
                     if let Action::Tool(cmd) = action {
                         self.start(cmd);
                     }
-                    ffi::invalidate();
+                    crate::host::invalidate();
                     return;
                 }
                 // the docked palette takes clicks over its band, before the canvas mapping
@@ -472,14 +472,14 @@ impl WindowApp for App {
                         {
                             self.chrome.pick_row = Some(row);
                         }
-                        ffi::invalidate();
+                        crate::host::invalidate();
                     }
                     return;
                 }
                 match layout.hit(x, y) {
                     Action::AppMenu => {
                         self.chrome.menu_open = true;
-                        ffi::invalidate();
+                        crate::host::invalidate();
                     }
                     Action::Tool(cmd) => {
                         self.start(cmd);
@@ -538,13 +538,13 @@ impl WindowApp for App {
         // an open pick list takes Escape before anything else
         if self.chrome.pick_row.is_some() && key == 0x1b {
             self.chrome.pick_row = None;
-            ffi::invalidate();
+            crate::host::invalidate();
             return;
         }
         // an open menu takes Escape next: it closes and the drawing keeps the command line
         if self.chrome.menu_open && key == 0x1b {
             self.chrome.menu_open = false;
-            ffi::invalidate();
+            crate::host::invalidate();
             return;
         }
         match key {
@@ -580,14 +580,14 @@ impl WindowApp for App {
                             if let Err(e) = self.session.zoom_extents() {
                                 self.session.echo(e.to_string());
                             }
-                            ffi::invalidate();
+                            crate::host::invalidate();
                         }
                         b's' => match self.save(None) {
                             Ok(msg) => self.session.echo(msg),
                             Err(e) => self.session.echo(e),
                         },
                         b'o' => {
-                            if let Some(path) = ffi::open_file_dialog("Open Drawing", "/home/anon", ".dxf,.dwg,.json") {
+                            if let Some(path) = draftcraft_native_gui::hooks::open_file("Open Drawing", "/home/anon", ".dxf,.dwg,.json") {
                                 if let Err(e) = App::open_file(&mut self.session, &path) {
                                     self.session.echo(e);
                                 } else {
@@ -609,7 +609,7 @@ impl WindowApp for App {
                 }
             }
         }
-        ffi::invalidate();
+        crate::host::invalidate();
     }
 
     fn resize(&mut self, width: usize, height: usize) {

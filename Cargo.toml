@@ -22,7 +22,8 @@ draftcraft-constraints = { path = "crates/constraints" }
 draftcraft-fonts = { path = "crates/fonts" }
 draftcraft-render = { path = "crates/render" }
 draftcraft-ribbon = { path = "crates/ribbon" }
-draftcraft-serenity-gui = { path = "crates/serenity-gui" }
+draftcraft-native-gui = { path = "crates/native-gui" }
+draftcraft-serenity-surface = { path = "crates/serenity-surface" }
 draftcraft-io = { path = "crates/io" }
 draftcraft-engine = { path = "crates/engine" }
 draftcraft-ui-egui = { path = "crates/ui-egui" }

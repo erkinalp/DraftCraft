@@ -7,9 +7,7 @@
 
 use std::io::Write;
 
-#[cfg(target_os = "serenity")]
-use draftcraft_serenity_gui::ffi;
-use draftcraft_serenity_gui::{chrome, text};
+use draftcraft_native_gui::{chrome, text};
 
 use crate::app::{App, initial_drawing};
 
@@ -31,7 +29,7 @@ pub fn run(
     if let Some(name) = tab {
         app.chrome.tab = chrome::tab_index(name).ok_or_else(|| format!("no ribbon tab named {name}"))?;
     }
-    app.chrome.dock = layers.then_some(draftcraft_serenity_gui::Dock::Layers);
+    app.chrome.dock = layers.then_some(draftcraft_native_gui::Dock::Layers);
     for c in commands {
         app.start(c);
     }
@@ -41,7 +39,7 @@ pub fn run(
         let _ = (shot, timing);
         // on the target the window's own painter draws the text runs; headless measurement is for the host
         text::set_recording(true);
-        let code = ffi::run_app(app, &title, width as i32, height as i32);
+        let code = draftcraft_serenity_surface::run_app(app, &title, width as i32, height as i32);
         if code == 0 { Ok(()) } else { Err(format!("the window exited with {code}")) }
     }
 
@@ -62,6 +60,12 @@ pub fn run(
     }
 }
 
+/// Ask the window to paint again (a no-op where there is none).
+pub fn invalidate() {
+    #[cfg(target_os = "serenity")]
+    draftcraft_serenity_surface::invalidate();
+}
+
 /// A binary PPM (P6): the format QEMU's `screendump` writes, so the port's screenshots and these frames are compared
 /// with the same tools.
 fn write_ppm(path: &str, pixels: &[u32], width: usize, height: usize) -> Result<(), String> {
@@ -80,8 +84,8 @@ fn write_ppm(path: &str, pixels: &[u32], width: usize, height: usize) -> Result<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use draftcraft_serenity_gui::App as _;
-    use draftcraft_serenity_gui::{Action, Metrics};
+    use draftcraft_native_gui::App as _;
+    use draftcraft_native_gui::{Action, Metrics};
 
     /// The y of layer row `i` in the palette (the chrome owns the geometry; the tests use its helper).
     fn serenity_gui_row(dock: (i64, i64, i64, i64), i: i64) -> i64 {
@@ -154,7 +158,7 @@ mod tests {
         a.session.execute("layer.new", &serde_json::json!({ "name": "PORT" })).unwrap_or_else(|e| panic!("{e}"));
         let before = a.layout();
         a.start("ui.dialog.layers");
-        assert_eq!(a.chrome.dock, Some(draftcraft_serenity_gui::Dock::Layers), "the ribbon's Layer Properties opens the palette");
+        assert_eq!(a.chrome.dock, Some(draftcraft_native_gui::Dock::Layers), "the ribbon's Layer Properties opens the palette");
         let open = a.layout();
         let dock = open.dock.expect("the palette is docked").1;
         assert!(open.canvas.2 < before.canvas.2, "the palette narrows the canvas");
@@ -193,7 +197,7 @@ mod tests {
         a.session.set_selection(vec![handle]);
         let before = a.layout();
         a.start("ui.panel.properties");
-        assert_eq!(a.chrome.dock, Some(draftcraft_serenity_gui::Dock::Properties));
+        assert_eq!(a.chrome.dock, Some(draftcraft_native_gui::Dock::Properties));
         let open = a.layout();
         assert!(open.canvas.2 < before.canvas.2, "the inspector narrows the canvas");
         let rows = a.properties();

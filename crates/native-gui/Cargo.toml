@@ -1,0 +1,19 @@
+[package]
+name = "draftcraft-native-gui"
+description = "DraftCraft's portable native UI: frame primitives, text runs, the Windows-style chrome and the icon set"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.95"
+
+# No `unsafe` and no OS calls: this crate is the part a new platform reuses as it is.
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("serenity"))'] }
+
+[features]
+# The 3D Modeling workspace's tabs (SOLID_TABS) in the ribbon.
+solids = ["draftcraft-ribbon/solids"]
+
+[dependencies]
+draftcraft-ribbon = { workspace = true }

@@ -1,0 +1,15 @@
+[package]
+name = "draftcraft-serenity-surface"
+description = "DraftCraft on SerenityOS: the LibGUI window (C++ shim, C ABI and the OS font metric) behind the portable UI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.95"
+
+# The C ABI to the shim is the one deliberate `unsafe` in the port; the portable UI crate forbids it.
+[lints.rust]
+unsafe_code = "allow"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("serenity"))'] }
+
+[dependencies]
+draftcraft-native-gui = { workspace = true }
