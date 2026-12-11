@@ -50,7 +50,9 @@ ports/serenity/
   boot.sh                                QEMU/KVM, kernel in -kernel, image as NVMe, QMP screenshots
   e2e.py                                 the pixel-checking end-to-end run above
 crates/ribbon/                           the ribbon arrangement as data, shared by both frontends
-crates/serenity-gui/                     the Rust half of the window: frame, text, chrome, icons, C ABI
+crates/native-gui/                      the portable frontend: frame, text, chrome, icons (no OS calls, no unsafe)
+crates/serenity-surface/                the SerenityOS window: C ABI, the LibGUI shim build, OS font metric, pickers, event loop
+                                        (a new platform reuses `native-gui` as it is and writes its own surface)
 apps/draftcraft-serenity/                the app: engine session, canvas, input, `--shot`
 ```
 

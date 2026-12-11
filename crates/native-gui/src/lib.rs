@@ -13,7 +13,9 @@
 //! * [`icons`] — the ribbon's icons, drawn in code on a 16×16 grid (no image files, as in the egui frontend).
 //! * [`hooks`] — the seam the windowing surface fills: the OS text metric, when there is a window.
 //!
-//! On any host other than SerenityOS everything here still compiles and runs; there is simply no window to open, and
+//! The window itself is a separate crate (`draftcraft-serenity-surface` today; a new platform writes its own): it
+//! installs the OS text metric and the file pickers through [`hooks`] and owns the event loop. On any host other than
+//! SerenityOS everything here still compiles and runs; there is simply no window to open, and
 //! `--shot` writes the frame the window would have shown.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![deny(unsafe_code)]
