@@ -48,7 +48,7 @@ pub const TABLE: &[(&str, Class)] = &[
     // The ribbon arrangement as data, so a non-egui frontend (SerenityOS) shows the same one.
     ("ribbon", Class::Layer(0)),
     // The SerenityOS frontend: the GUI crate draws a frame, the app wires the engine to it.
-    ("native-gui", Class::Layer(5)),
+    ("native-gui", Class::Layer(4)),
     // The SerenityOS window: FFI, the C++ shim and the OS font metric (the only unsafe in the port).
     ("serenity-surface", Class::Layer(5)),
     ("serenity", Class::Exempt),

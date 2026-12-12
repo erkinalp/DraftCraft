@@ -35,6 +35,12 @@ Evidence, not description:
 
 *`LINE`, two clicks, Enter — drawn by the engine, rasterised by `draftcraft-render`, title turns `Sample*`.*
 
+Last full run: the tree rebased onto `main` `ba02947` (v3.x) and split into `native-gui` +
+`serenity-surface`, commit `de0bb25` (image `installed.db` says `v2.2.5-189-gde0bb25`): 7949 canvas px,
+1215 app-bar px, 3038 docked-palette px, rubber band 101/101, line 73/101, menu 660, BOX 43/84 edge
+samples, 3D view 1993 inked / 382 changed — `e2e.py --solids` PASS. `cargo xtask layers` 23 crates,
+`cargo xtask assets` 105 files.
+
 ## How it is built
 
 SerenityOS has no X11/Wayland and no Vulkan, and `rustc` ships no SerenityOS target. The port therefore looks like
